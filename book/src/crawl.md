@@ -103,3 +103,28 @@ async def main():
 
 asyncio.run(main())
 ```
+
+## Remote Spider Workers
+
+When `spider-py` is built with decentralized support, you can route crawl and
+scrape traffic through Spider workers either with environment variables or per
+website builder methods.
+
+```py
+import asyncio
+from spider_rs import Website
+
+async def main():
+    website = Website("https://choosealicense.com")
+    website.with_worker_connections([
+        "http://worker-1.internal:3030",
+        "http://worker-2.internal:3030",
+    ])
+    website.with_scraper_worker_connections([
+        "http://worker-1.internal:3031",
+        "http://worker-2.internal:3031",
+    ])
+    await website.crawl()
+
+asyncio.run(main())
+```

@@ -46,10 +46,7 @@ impl Website {
 
   /// subscribe and add an event listener.
   pub fn subscribe(mut slf: PyRefMut<'_, Self>, on_page_event: PyObject) -> u32 {
-    let mut rx2 = slf
-      .inner
-      .subscribe(*BUFFER / 2)
-      .expect("sync feature should be enabled");
+    let mut rx2 = slf.inner.subscribe(*BUFFER / 2);
     let raw_content = slf.raw_content;
 
     let handle = pyo3_async_runtimes::tokio::get_runtime().spawn(async move {
@@ -160,9 +157,7 @@ impl Website {
       Some(callback) => {
         if background {
           let mut website = slf.inner.clone();
-          let mut rx2 = website
-            .subscribe(*BUFFER / 2)
-            .expect("sync feature should be enabled");
+          let mut rx2 = website.subscribe(*BUFFER / 2);
           let rt = pyo3_async_runtimes::tokio::get_runtime();
 
           let handle = rt.spawn(async move {
@@ -195,10 +190,7 @@ impl Website {
           slf.crawl_handles.insert(crawl_id, crawl_handle);
           slf.subscription_handles.insert(id, handle);
         } else {
-          let mut rx2 = slf
-            .inner
-            .subscribe(*BUFFER / 2)
-            .expect("sync feature should be enabled");
+          let mut rx2 = slf.inner.subscribe(*BUFFER / 2);
 
           let py: Python<'_> = slf.py();
           let rt = pyo3_async_runtimes::tokio::get_runtime();
@@ -282,9 +274,7 @@ impl Website {
       Some(callback) => {
         if background {
           let mut website = slf.inner.clone();
-          let mut rx2 = website
-            .subscribe(*BUFFER / 2)
-            .expect("sync feature should be enabled");
+          let mut rx2 = website.subscribe(*BUFFER / 2);
           let rt = pyo3_async_runtimes::tokio::get_runtime();
 
           let handle = rt.spawn(async move {
@@ -313,10 +303,7 @@ impl Website {
           slf.crawl_handles.insert(crawl_id, crawl_handle);
           slf.subscription_handles.insert(id, handle);
         } else {
-          let mut rx2 = slf
-            .inner
-            .subscribe(*BUFFER / 2)
-            .expect("sync feature should be enabled");
+          let mut rx2 = slf.inner.subscribe(*BUFFER / 2);
 
           let py: Python<'_> = slf.py();
           let rt = pyo3_async_runtimes::tokio::get_runtime();
@@ -389,9 +376,7 @@ impl Website {
       Some(callback) => {
         if background {
           let mut website = slf.inner.clone();
-          let mut rx2 = website
-            .subscribe(*BUFFER / 2)
-            .expect("sync feature should be enabled");
+          let mut rx2 = website.subscribe(*BUFFER / 2);
           let rt = pyo3_async_runtimes::tokio::get_runtime();
 
           let handle = rt.spawn(async move {
@@ -426,10 +411,7 @@ impl Website {
           slf.crawl_handles.insert(crawl_id, crawl_handle);
           slf.subscription_handles.insert(id, handle);
         } else {
-          let mut rx2 = slf
-            .inner
-            .subscribe(*BUFFER / 2)
-            .expect("sync feature should be enabled");
+          let mut rx2 = slf.inner.subscribe(*BUFFER / 2);
 
           let py: Python<'_> = slf.py();
           let rt = pyo3_async_runtimes::tokio::get_runtime();
@@ -499,10 +481,7 @@ impl Website {
   pub fn run_cron(mut slf: PyRefMut<'_, Self>, on_page_event: Option<PyObject>) -> Cron {
     let cron_handle = match on_page_event {
       Some(callback) => {
-        let mut rx2 = slf
-          .inner
-          .subscribe(*BUFFER / 2)
-          .expect("sync feature should be enabled");
+        let mut rx2 = slf.inner.subscribe(*BUFFER / 2);
         let raw_content = slf.raw_content;
         let rt = pyo3_async_runtimes::tokio::get_runtime();
 
@@ -740,6 +719,64 @@ impl Website {
       } else {
         Some(chome_connection)
       });
+    slf
+  }
+
+  /// Set the Spider worker URL for crawl requests. Pass an empty string to
+  /// disable the explicit crawl worker pool for this website.
+  pub fn with_worker_connection(
+    mut slf: PyRefMut<'_, Self>,
+    worker_connection: String,
+  ) -> PyRefMut<'_, Self> {
+    slf
+      .inner
+      .with_worker_connection(if worker_connection.is_empty() {
+        None
+      } else {
+        Some(worker_connection)
+      });
+    slf
+  }
+
+  /// Set multiple Spider worker URLs for crawl requests. Pass `None` or an
+  /// empty list to disable the explicit crawl worker pool for this website.
+  #[pyo3(signature = (worker_connections=None))]
+  pub fn with_worker_connections(
+    mut slf: PyRefMut<'_, Self>,
+    worker_connections: Option<Vec<String>>,
+  ) -> PyRefMut<'_, Self> {
+    slf
+      .inner
+      .with_worker_connections(worker_connections.unwrap_or_default());
+    slf
+  }
+
+  /// Set the Spider worker URL for scrape requests. Pass an empty string to
+  /// disable the explicit scraper worker pool for this website.
+  pub fn with_scraper_worker_connection(
+    mut slf: PyRefMut<'_, Self>,
+    scraper_worker_connection: String,
+  ) -> PyRefMut<'_, Self> {
+    slf
+      .inner
+      .with_scraper_worker_connection(if scraper_worker_connection.is_empty() {
+        None
+      } else {
+        Some(scraper_worker_connection)
+      });
+    slf
+  }
+
+  /// Set multiple Spider worker URLs for scrape requests. Pass `None` or an
+  /// empty list to disable the explicit scraper worker pool for this website.
+  #[pyo3(signature = (scraper_worker_connections=None))]
+  pub fn with_scraper_worker_connections(
+    mut slf: PyRefMut<'_, Self>,
+    scraper_worker_connections: Option<Vec<String>>,
+  ) -> PyRefMut<'_, Self> {
+    slf
+      .inner
+      .with_scraper_worker_connections(scraper_worker_connections.unwrap_or_default());
     slf
   }
 
